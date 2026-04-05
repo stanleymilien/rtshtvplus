@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administration — RTSH TV PLUS</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div id="toast-container"></div>
+<div id="loading-screen">
+  <div class="loader-logo">ADMIN <span>PANEL</span></div>
+  <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+</div>
+
+<!-- Header -->
+<header id="main-header">
+  <a href="../index.html" class="header-logo">RTSH <span>TV</span><sup>PLUS</sup></a>
+  <div style="font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:0.1em">
+    ⚙️ PANNEAU ADMIN
+  </div>
+  <div class="header-actions">
+    <div class="flex items-center gap-2">
+      <div class="avatar" id="header-avatar" style="background:var(--red)">A</div>
+      <span id="header-username" style="font-size:13px;color:var(--text-muted)">Admin</span>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="Auth.logout().then(()=>window.location.href='../index.html')">
+      🚪 Déco.
+    </button>
+    <a href="../index.html" class="btn btn-outline btn-sm">← Retour au site</a>
+  </div>
+</header>
+
+<div class="admin-layout">
+
+  <!-- ── Sidebar ───────────────────────────────────── -->
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div style="padding:16px;border-bottom:1px solid var(--glass-border);margin-bottom:8px">
+      <div style="font-family:var(--font-head);font-size:11px;font-weight:700;letter-spacing:0.1em;color:var(--text-dim);text-transform:uppercase">Navigation</div>
+    </div>
+
+    <div class="admin-nav-item active" data-section="dashboard">
+      <span class="nav-icon">📊</span> Tableau de bord
+    </div>
+    <div class="admin-nav-item" data-section="users">
+      <span class="nav-icon">👥</span> Utilisateurs
+    </div>
+    <div class="admin-nav-item" data-section="messages">
+      <span class="nav-icon">💬</span> Messages Chat
+    </div>
+    <div class="admin-nav-item" data-section="news">
+      <span class="nav-icon">📰</span> Actualités
+    </div>
+    <div class="admin-nav-item" data-section="livestream">
+      <span class="nav-icon">📺</span> Livestream
+    </div>
+    <div class="admin-nav-item" data-section="ads">
+      <span class="nav-icon">📢</span> Publicités
+    </div>
+    <div class="admin-nav-item" data-section="announcements">
+      <span class="nav-icon">🔔</span> Annonces
+    </div>
+    <div class="admin-nav-item" data-section="analytics">
+      <span class="nav-icon">📈</span> Analytiques
+    </div>
+  </aside>
+
+  <!-- ── Main Content ──────────────────────────────── -->
+  <main class="admin-main">
+
+    <!-- ═══ DASHBOARD ═══════════════════════════════ -->
+    <section class="admin-section active" id="admin-dashboard">
+      <h1 class="admin-page-title">Tableau de <span>Bord</span></h1>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-value text-blue" id="stat-total-users">—</div>
+          <div class="stat-card-label">Utilisateurs Total</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value text-green" id="stat-online-now">—</div>
+          <div class="stat-card-label">En Ligne Maintenant</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value text-gold" id="stat-vip-users">—</div>
+          <div class="stat-card-label">Membres VIP</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-value text-red" id="stat-messages-today">—</div>
+          <div class="stat-card-label">Messages Aujourd'hui</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="admin-card">
+        <div class="admin-card-title">⚡ Actions Rapides</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="Admin.showSection('livestream')">📺 Changer le Live</button>
+          <button class="btn btn-blue" onclick="Admin.showSection('news')">📰 Ajouter Actualité</button>
+          <button class="btn btn-secondary" onclick="Admin.showSection('announcements')">📢 Envoyer Annonce</button>
+          <button class="btn btn-danger" onclick="Admin.clearChat()">🗑️ Vider le Chat</button>
+          <button class="btn btn-gold" onclick="Admin.showSection('users')">👥 Gérer Utilisateurs</button>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="admin-card">
+        <div class="admin-card-title">📋 Activité Récente (Chat)</div>
+        <div id="recent-activity">
+          <p style="color:var(--text-muted);font-size:13px;padding:8px">Chargement...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ USERS ════════════════════════════════════ -->
+    <section class="admin-section" id="admin-users">
+      <h1 class="admin-page-title">Gestion des <span>Utilisateurs</span></h1>
+
+      <div class="admin-card">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+          <input type="text" id="user-search" placeholder="🔍 Rechercher utilisateur..."
+                 oninput="Admin.searchUsers()" style="max-width:300px">
+          <button class="btn btn-secondary btn-sm" onclick="Admin.loadUsers()">🔄 Rafraîchir</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nom</th><th>Email</th><th>Rôle</th>
+                <th>VIP</th><th>Statut</th><th>Inscrit</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-table-body">
+              <tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-muted)">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ MESSAGES ═════════════════════════════════ -->
+    <section class="admin-section" id="admin-messages">
+      <h1 class="admin-page-title">Messages du <span>Chat</span></h1>
+      <div class="admin-card">
+        <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="Admin.loadMessages()">🔄 Rafraîchir</button>
+          <button class="btn btn-danger btn-sm" onclick="Admin.clearChat()">🗑️ Vider le Chat</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-table">
+            <thead>
+              <tr><th>Utilisateur</th><th>Rôle</th><th>Message</th><th>Heure</th><th>Action</th></tr>
+            </thead>
+            <tbody id="messages-table-body">
+              <tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted)">Chargement...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ NEWS ══════════════════════════════════════ -->
+    <section class="admin-section" id="admin-news">
+      <h1 class="admin-page-title">Gestion des <span>Actualités</span></h1>
+
+      <div class="admin-card">
+        <div class="admin-card-title">➕ Ajouter une actualité</div>
+        <div style="display:flex;gap:10px">
+          <input type="text" id="news-input" placeholder="Titre de l'actualité..." style="flex:1">
+          <button class="btn btn-primary" onclick="Admin.addNews()">Ajouter</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-title">📰 Actualités actuelles</div>
+        <div id="news-list">Chargement...</div>
+      </div>
+    </section>
+
+    <!-- ═══ LIVESTREAM ═══════════════════════════════ -->
+    <section class="admin-section" id="admin-livestream">
+      <h1 class="admin-page-title">Contrôle du <span>Livestream</span></h1>
+
+      <div class="admin-card">
+        <div class="admin-card-title">📺 Configuration YouTube Live</div>
+        <div class="admin-form-grid">
+          <div class="form-group">
+            <label class="form-label">ID Vidéo YouTube Live</label>
+            <input type="text" id="yt-video-id" placeholder="Ex: jfKfPfyJRdk">
+            <span class="form-hint">Trouvez l'ID dans l'URL YouTube: youtube.com/watch?v=<strong>ID</strong></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Statut du Canal Principal</label>
+            <select id="stream-status" class="select">
+              <option value="live">🔴 En direct (LIVE)</option>
+              <option value="offline">⏸ Hors ligne</option>
+              <option value="replay">▶️ Rediffusion</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding:16px;background:var(--glass);border-radius:var(--radius);border:1px solid var(--glass-border)">
+          <div style="font-family:var(--font-head);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;color:var(--text-muted)">
+            Contrôles du Chat
+          </div>
+          <div style="display:flex;gap:20px;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer">
+              <input type="checkbox" id="chat-enabled" checked style="width:auto">
+              Chat activé
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer">
+              <input type="checkbox" id="slow-mode" style="width:auto">
+              Mode lent (10s entre messages)
+            </label>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="Admin.updateLivestream()" style="margin-top:16px">
+          💾 Sauvegarder les paramètres
+        </button>
+      </div>
+
+      <!-- Multi-channel management -->
+      <div class="admin-card">
+        <div class="admin-card-title">📡 Canaux (future mise à jour)</div>
+        <p style="font-size:13px;color:var(--text-muted)">
+          La gestion multi-canaux avancée sera disponible dans une prochaine mise à jour.
+          Actuellement, configurez le canal principal ci-dessus.
+        </p>
+      </div>
+    </section>
+
+    <!-- ═══ ADS ═══════════════════════════════════════ -->
+    <section class="admin-section" id="admin-ads">
+      <h1 class="admin-page-title">Gestion des <span>Publicités</span></h1>
+
+      <div class="admin-card">
+        <div class="admin-card-title">➕ Nouvelle publicité</div>
+        <div class="admin-form-grid">
+          <div class="form-group">
+            <label class="form-label">Nom de la publicité</label>
+            <input type="text" id="ad-name" placeholder="Ex: Pub MonCash">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Position</label>
+            <select id="ad-position" class="select">
+              <option value="header">Bannière entête (728×60)</option>
+              <option value="sidebar">Barre latérale (300×250)</option>
+              <option value="popup">Popup plein écran</option>
+              <option value="video">Annonce vidéo</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select id="ad-type" class="select">
+              <option value="image">Image</option>
+              <option value="text">Texte</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">URL Image</label>
+            <input type="url" id="ad-image" placeholder="https://...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">URL Lien (clic)</label>
+            <input type="url" id="ad-link" placeholder="https://...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Texte (si type Texte)</label>
+            <input type="text" id="ad-text" placeholder="Texte publicitaire">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="Admin.addAd()" style="margin-top:8px">
+          ➕ Créer la publicité
+        </button>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card-title">📋 Publicités actuelles</div>
+        <div id="ads-list">Chargement...</div>
+      </div>
+    </section>
+
+    <!-- ═══ ANNOUNCEMENTS ════════════════════════════ -->
+    <section class="admin-section" id="admin-announcements">
+      <h1 class="admin-page-title">Envoyer une <span>Annonce</span></h1>
+
+      <div class="admin-card">
+        <div class="admin-card-title">📢 Nouvelle annonce</div>
+        <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">
+          L'annonce sera affichée dans la barre bleue en haut du site et envoyée dans le chat.
+        </p>
+        <div class="form-group">
+          <label class="form-label">Message d'annonce</label>
+          <textarea id="announcement-input" rows="3" 
+                    placeholder="Votre message d'annonce..."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="Admin.sendAnnouncement()" style="margin-top:12px">
+          📢 Envoyer l'annonce
+        </button>
+      </div>
+    </section>
+
+    <!-- ═══ ANALYTICS ════════════════════════════════ -->
+    <section class="admin-section" id="admin-analytics">
+      <h1 class="admin-page-title">Analytiques &amp; <span>Statistiques</span></h1>
+      <div id="analytics-content">
+        <p style="color:var(--text-muted);font-size:13px">Chargement des données...</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="../firebase-config.js"></script>
+<script src="../js/auth.js"></script>
+<script src="../js/chat.js"></script>
+
+<script>
+  // Minimal App stub for Admin page
+  const App = {
+    showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      if (!c) return;
+      const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+      const t = document.createElement('div');
+      t.className = `toast toast-${type}`;
+      t.innerHTML = `<span class="toast-icon">${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+      c.appendChild(t);
+      setTimeout(() => { t.classList.add('removing'); setTimeout(() => t.remove(), 300); }, 3500);
+    }
+  };
+</script>
+<script src="../js/admin.js"></script>
+
+<script>
+  // Initialize admin
+  document.addEventListener('DOMContentLoaded', async () => {
+    try {
+      Auth.init();
+      // Wait for auth state
+      await new Promise(resolve => {
+        const unsub = auth.onAuthStateChanged(user => {
+          unsub();
+          resolve(user);
+        });
+      });
+      Admin.init();
+      // Hide loader
+      setTimeout(() => {
+        const el = document.getElementById('loading-screen');
+        if (el) { el.style.opacity = '0'; setTimeout(() => el.style.display = 'none', 400); }
+      }, 800);
+    } catch (e) {
+      window.location.href = '../pages/login.html';
+    }
+  });
+</script>
+</body>
+</html>

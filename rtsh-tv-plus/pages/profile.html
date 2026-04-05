@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon Profil — RTSH TV PLUS</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📺</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    /* ── Profile Page Styles ─────────────────────────────── */
+    body { background: var(--bg); min-height: 100vh; }
+
+    .profile-layout {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 16px 60px;
+    }
+
+    /* Back nav */
+    .back-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .back-nav a {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      transition: var(--trans);
+      font-family: var(--font-head);
+      font-size: 13px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .back-nav a:hover { color: var(--red); }
+    .back-nav span { color: var(--text-dim); }
+
+    /* Hero card */
+    .profile-hero {
+      background: var(--bg2);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .profile-cover {
+      height: 140px;
+      background: linear-gradient(135deg, var(--blue) 0%, #0a1f52 40%, var(--red-dark) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-cover::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='1' fill='rgba(255,255,255,0.08)'/%3E%3C/svg%3E") repeat;
+    }
+    .cover-edit-btn {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: var(--trans);
+      font-family: var(--font-head);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+    .cover-edit-btn:hover { background: rgba(0,0,0,0.75); }
+
+    .profile-info-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 20px;
+      padding: 0 24px 24px;
+      margin-top: -44px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+    .avatar-circle {
+      width: 88px; height: 88px;
+      border-radius: 50%;
+      border: 3px solid var(--bg2);
+      background: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      font-family: var(--font-head);
+      font-weight: 800;
+      color: #fff;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+    .avatar-circle img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-edit {
+      position: absolute;
+      bottom: 2px; right: 2px;
+      width: 26px; height: 26px;
+      background: var(--red);
+      border-radius: 50%;
+      border: 2px solid var(--bg2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 11px;
+      transition: var(--trans);
+    }
+    .avatar-edit:hover { transform: scale(1.1); background: var(--red-dark); }
+
+    .profile-meta { flex: 1; min-width: 0; padding-top: 44px; }
+    .profile-name-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .profile-display-name {
+      font-family: var(--font-head);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+    .profile-badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .badge-admin   { background: var(--red);    color: #fff; }
+    .badge-mod     { background: var(--blue);   color: #fff; }
+    .badge-vip     { background: var(--gold);   color: #000; }
+    .badge-user    { background: var(--bg4);    color: var(--text-muted); }
+
+    .profile-email {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .profile-joined {
+      color: var(--text-dim);
+      font-size: 12px;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+    }
+
+    .profile-stats-row {
+      display: flex;
+      gap: 0;
+      border-top: 1px solid var(--glass-border);
+    }
+    .stat-box {
+      flex: 1;
+      text-align: center;
+      padding: 16px;
+      border-right: 1px solid var(--glass-border);
+    }
+    .stat-box:last-child { border-right: none; }
+    .stat-num {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-family: var(--font-head);
+      margin-top: 2px;
+    }
+
+    /* Content grid */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 24px;
+    }
+    @media (max-width: 720px) {
+      .profile-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Card base */
+    .p-card {
+      background: var(--bg2);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .p-card-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .p-card-title {
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text);
+    }
+    .p-card-body { padding: 20px; }
+
+    /* Form fields */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-label {
+      font-size: 12px;
+      font-family: var(--font-head);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text-muted);
+    }
+    .field-group input,
+    .field-group textarea,
+    .field-group select {
+      background: var(--bg3);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 14px;
+      transition: var(--trans);
+      outline: none;
+    }
+    .field-group input:focus,
+    .field-group textarea:focus {
+      border-color: var(--blue-light);
+      box-shadow: 0 0 0 3px rgba(45,126,247,0.12);
+    }
+    .field-group input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .field-group textarea { resize: vertical; min-height: 80px; }
+
+    /* Password strength */
+    .pw-strength-bar {
+      height: 3px;
+      border-radius: 2px;
+      background: var(--bg4);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+    .pw-strength-fill {
+      height: 100%;
+      border-radius: 2px;
+      width: 0%;
+      transition: width .3s, background .3s;
+    }
+    .pw-strength-text { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+    /* Save btn */
+    .btn-save {
+      width: 100%;
+      background: var(--red);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px;
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: var(--trans);
+      margin-top: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-save:hover { background: var(--red-dark); transform: translateY(-1px); box-shadow: var(--shadow-red); }
+    .btn-save:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 10px;
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: var(--trans);
+      margin-top: 10px;
+    }
+    .btn-secondary:hover { border-color: var(--blue-light); color: var(--blue-light); }
+
+    /* Danger zone */
+    .danger-zone {
+      border-color: rgba(232,33,44,0.3);
+    }
+    .btn-danger {
+      width: 100%;
+      background: transparent;
+      color: var(--red);
+      border: 1px solid var(--red);
+      border-radius: var(--radius);
+      padding: 10px;
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: var(--trans);
+      margin-top: 10px;
+    }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+
+    /* VIP status card */
+    .vip-status-card {
+      background: linear-gradient(135deg, #1a1400 0%, #2d2200 100%);
+      border-color: rgba(245,200,66,0.3);
+    }
+    .vip-status-card .p-card-head { border-color: rgba(245,200,66,0.2); }
+    .vip-crown {
+      font-size: 28px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .vip-active-label {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    .vip-expires {
+      font-size: 12px;
+      color: rgba(245,200,66,0.6);
+      font-family: var(--font-mono);
+      margin-top: 4px;
+    }
+    .vip-perks {
+      list-style: none;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .vip-perks li {
+      font-size: 13px;
+      color: rgba(245,200,66,0.8);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .vip-perks li::before { content: '✓'; color: var(--gold); font-weight: 700; }
+
+    .upgrade-cta {
+      background: linear-gradient(135deg, rgba(245,200,66,0.08), rgba(245,200,66,0.02));
+      border: 1px dashed rgba(245,200,66,0.3);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+    }
+    .upgrade-cta p { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+    .btn-upgrade {
+      display: inline-block;
+      background: var(--gold);
+      color: #000;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 24px;
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: var(--trans);
+      text-decoration: none;
+    }
+    .btn-upgrade:hover { transform: scale(1.03); box-shadow: 0 0 16px rgba(245,200,66,0.4); color: #000; }
+
+    /* Notification prefs */
+    .notif-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .notif-row:last-child { border-bottom: none; }
+    .notif-info { flex: 1; }
+    .notif-title { font-size: 14px; color: var(--text); }
+    .notif-desc  { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Toggle switch */
+    .toggle-switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0;
+      background: var(--bg4);
+      border-radius: 24px;
+      cursor: pointer;
+      transition: .3s;
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      left: 3px; bottom: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: .3s;
+    }
+    .toggle-switch input:checked + .toggle-slider { background: var(--blue-light); }
+    .toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+    /* Activity feed */
+    .activity-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--glass-border);
+      align-items: flex-start;
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-icon {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .act-chat    { background: rgba(14,58,140,0.3); }
+    .act-vip     { background: rgba(245,200,66,0.15); }
+    .act-login   { background: rgba(34,197,94,0.15); }
+    .act-donate  { background: rgba(232,33,44,0.2); }
+    .activity-text { font-size: 13px; color: var(--text); line-height: 1.4; }
+    .activity-time { font-size: 11px; color: var(--text-dim); margin-top: 3px; font-family: var(--font-mono); }
+
+    /* Toast */
+    .profile-toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: var(--bg3);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      font-size: 14px;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      z-index: 9999;
+      transform: translateY(60px);
+      opacity: 0;
+      transition: all .3s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 240px;
+    }
+    .profile-toast.show { transform: translateY(0); opacity: 1; }
+    .profile-toast.success { border-color: var(--green); }
+    .profile-toast.error   { border-color: var(--red); }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.hidden { display: none; }
+    .modal-box {
+      background: var(--bg2);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      max-width: 400px;
+      width: 100%;
+    }
+    .modal-title {
+      font-family: var(--font-head);
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .modal-body { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+    .modal-actions { display: flex; gap: 10px; }
+    .modal-actions button { flex: 1; }
+
+    /* Loading overlay */
+    .page-loading {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      z-index: 9000;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .page-loading.hidden { display: none; }
+    .spin {
+      width: 36px; height: 36px;
+      border: 3px solid var(--bg4);
+      border-top-color: var(--red);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Minimal header for sub-pages */
+    .sub-header {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .sub-logo {
+      font-family: var(--font-head);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .sub-logo span { color: var(--red); }
+    .sub-header-actions { display: flex; align-items: center; gap: 16px; }
+    .sub-header a { font-size: 13px; color: var(--text-muted); font-family: var(--font-head); text-transform: uppercase; letter-spacing: .06em; }
+    .sub-header a:hover { color: var(--text); }
+
+    @media (max-width: 480px) {
+      .profile-stats-row { flex-wrap: wrap; }
+      .stat-box { min-width: 50%; border-right: none; border-bottom: 1px solid var(--glass-border); }
+      .stat-box:last-child { border-bottom: none; }
+      .profile-info-row { padding: 0 16px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Page Loading -->
+<div class="page-loading" id="pageLoading">
+  <div class="spin"></div>
+  <p style="font-family:var(--font-head);color:var(--text-muted);font-size:13px;letter-spacing:.1em;text-transform:uppercase;">Chargement du profil…</p>
+</div>
+
+<!-- Sub Header -->
+<header class="sub-header">
+  <a href="../index.html" class="sub-logo">RTSH TV <span>PLUS</span></a>
+  <nav class="sub-header-actions">
+    <a href="../index.html">📺 Live</a>
+    <a href="vip.html">👑 VIP</a>
+    <a href="#" id="logoutBtn">Déconnexion</a>
+  </nav>
+</header>
+
+<!-- Main Profile Layout -->
+<main class="profile-layout">
+
+  <!-- Back nav -->
+  <div class="back-nav">
+    <a href="../index.html">
+      ← Retour au Live
+    </a>
+  </div>
+
+  <!-- Hero Card -->
+  <div class="profile-hero">
+    <div class="profile-cover">
+      <button class="cover-edit-btn" onclick="document.getElementById('coverInput').click()">✏️ Modifier</button>
+      <input type="file" id="coverInput" accept="image/*" style="display:none" />
+    </div>
+
+    <div class="profile-info-row">
+      <div class="avatar-wrap">
+        <div class="avatar-circle" id="avatarDisplay">
+          <span id="avatarInitial">?</span>
+        </div>
+        <div class="avatar-edit" onclick="document.getElementById('avatarInput').click()">✏️</div>
+        <input type="file" id="avatarInput" accept="image/*" style="display:none" />
+      </div>
+
+      <div class="profile-meta">
+        <div class="profile-name-row">
+          <span class="profile-display-name" id="profileName">—</span>
+          <span class="profile-badge badge-user" id="profileBadge">Utilisateur</span>
+        </div>
+        <div class="profile-email" id="profileEmail">—</div>
+        <div class="profile-joined" id="profileJoined">Membre depuis —</div>
+      </div>
+    </div>
+
+    <div class="profile-stats-row">
+      <div class="stat-box">
+        <div class="stat-num" id="statMessages">0</div>
+        <div class="stat-lbl">Messages</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statDonations">0</div>
+        <div class="stat-lbl">Dons</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statDaysActive">0</div>
+        <div class="stat-lbl">Jours Actif</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statStatus">—</div>
+        <div class="stat-lbl">Statut</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Grid -->
+  <div class="profile-grid">
+
+    <!-- LEFT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:24px;">
+
+      <!-- Edit Profile -->
+      <div class="p-card">
+        <div class="p-card-head">
+          <span class="p-card-title">Informations du profil</span>
+        </div>
+        <div class="p-card-body">
+          <div class="field-group">
+            <label class="field-label">Nom d'affichage</label>
+            <input type="text" id="inputDisplayName" placeholder="Votre nom visible" maxlength="30" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Bio courte</label>
+            <textarea id="inputBio" placeholder="Parlez de vous en quelques mots…" maxlength="160" rows="3"></textarea>
+            <span style="font-size:11px;color:var(--text-dim);text-align:right;" id="bioCounter">0/160</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Adresse email</label>
+            <input type="email" id="inputEmail" disabled />
+            <span style="font-size:11px;color:var(--text-dim);margin-top:4px;">L'email ne peut pas être modifié ici.</span>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Langue préférée</label>
+            <select id="inputLang">
+              <option value="fr">🇫🇷 Français</option>
+              <option value="ht">🇭🇹 Kreyòl Ayisyen</option>
+              <option value="en">🇺🇸 English</option>
+            </select>
+          </div>
+
+          <button class="btn-save" id="saveProfileBtn" onclick="saveProfile()">
+            💾 Sauvegarder le profil
+          </button>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="p-card">
+        <div class="p-card-head">
+          <span class="p-card-title">Changer le mot de passe</span>
+        </div>
+        <div class="p-card-body">
+          <div class="field-group">
+            <label class="field-label">Mot de passe actuel</label>
+            <input type="password" id="inputCurrentPw" placeholder="••••••••" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Nouveau mot de passe</label>
+            <input type="password" id="inputNewPw" placeholder="••••••••" oninput="checkPwStrength(this.value)" />
+            <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwFill"></div></div>
+            <span class="pw-strength-text" id="pwText"></span>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Confirmer le nouveau mot de passe</label>
+            <input type="password" id="inputConfirmPw" placeholder="••••••••" />
+          </div>
+          <button class="btn-save" onclick="changePassword()">🔐 Mettre à jour le mot de passe</button>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="p-card">
+        <div class="p-card-head">
+          <span class="p-card-title">Activité récente</span>
+        </div>
+        <div class="p-card-body" id="activityFeed">
+          <div class="activity-item">
+            <div class="activity-icon act-login">🔑</div>
+            <div>
+              <div class="activity-text">Connexion depuis un navigateur web</div>
+              <div class="activity-time">Chargement…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div style="display:flex;flex-direction:column;gap:24px;">
+
+      <!-- VIP Status -->
+      <div class="p-card vip-status-card" id="vipCard">
+        <div class="p-card-head">
+          <span class="p-card-title" style="color:var(--gold);">👑 Statut VIP</span>
+        </div>
+        <div class="p-card-body" id="vipBody">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="p-card">
+        <div class="p-card-head">
+          <span class="p-card-title">Notifications</span>
+        </div>
+        <div class="p-card-body">
+          <div class="notif-row">
+            <div class="notif-info">
+              <div class="notif-title">Messages du chat</div>
+              <div class="notif-desc">Sons pour les nouveaux messages</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="notifChat" checked onchange="saveNotifPref('chat', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="notif-row">
+            <div class="notif-info">
+              <div class="notif-title">Alertes Breaking News</div>
+              <div class="notif-desc">Notification sonore lors de nouvelles urgentes</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="notifNews" checked onchange="saveNotifPref('news', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="notif-row">
+            <div class="notif-info">
+              <div class="notif-title">Rappels de diffusion</div>
+              <div class="notif-desc">Rappel avant un programme en direct</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="notifLive" onchange="saveNotifPref('live', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="notif-row">
+            <div class="notif-info">
+              <div class="notif-title">Newsletters RTSH</div>
+              <div class="notif-desc">Reçvoir les actualités par email</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="notifEmail" onchange="saveNotifPref('email', this.checked)" />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Linked Accounts -->
+      <div class="p-card">
+        <div class="p-card-head">
+          <span class="p-card-title">Comptes liés</span>
+        </div>
+        <div class="p-card-body" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--glass-border);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:18px;">G</span>
+              <div>
+                <div style="font-size:13px;color:var(--text);">Google</div>
+                <div id="googleLinked" style="font-size:11px;color:var(--text-dim);">Non lié</div>
+              </div>
+            </div>
+            <button id="googleLinkBtn" onclick="linkGoogle()" style="background:var(--blue);color:#fff;border:none;border-radius:var(--radius);padding:6px 14px;font-size:12px;font-family:var(--font-head);font-weight:600;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;">Lier</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="p-card danger-zone">
+        <div class="p-card-head">
+          <span class="p-card-title" style="color:var(--red);">⚠️ Zone dangereuse</span>
+        </div>
+        <div class="p-card-body">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Ces actions sont irréversibles. Procédez avec prudence.</p>
+          <button class="btn-danger" onclick="document.getElementById('confirmDeleteModal').classList.remove('hidden')">
+            🗑️ Supprimer mon compte
+          </button>
+          <button class="btn-secondary" onclick="exportData()">
+            📦 Exporter mes données
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay hidden" id="confirmDeleteModal">
+  <div class="modal-box">
+    <div class="modal-title" style="color:var(--red);">⚠️ Supprimer le compte</div>
+    <p class="modal-body">Cette action est <strong>permanente et irréversible</strong>. Toutes vos données, messages et abonnements VIP seront définitivement supprimés.</p>
+    <div class="field-group" style="margin-bottom:16px;">
+      <label class="field-label">Confirmez votre mot de passe</label>
+      <input type="password" id="deleteConfirmPw" placeholder="••••••••" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="document.getElementById('confirmDeleteModal').classList.add('hidden')">Annuler</button>
+      <button class="btn-danger" onclick="deleteAccount()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="profile-toast" id="profileToast"></div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="../firebase-config.js"></script>
+
+<script>
+(function() {
+  'use strict';
+
+  const auth = firebase.auth();
+  const db   = firebase.firestore();
+  let currentUser = null;
+  let userDoc     = null;
+
+  /* ── Toast ─────────────────────────────────────────── */
+  function toast(msg, type = 'info') {
+    const el = document.getElementById('profileToast');
+    el.textContent = type === 'success' ? '✅ ' + msg
+                   : type === 'error'   ? '❌ ' + msg
+                   : 'ℹ️ ' + msg;
+    el.className = 'profile-toast ' + type + ' show';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 3500);
+  }
+
+  /* ── Auth gate ──────────────────────────────────────── */
+  auth.onAuthStateChanged(async user => {
+    if (!user) {
+      window.location.href = 'login.html?redirect=profile';
+      return;
+    }
+    currentUser = user;
+    await loadProfile(user);
+    document.getElementById('pageLoading').classList.add('hidden');
+  });
+
+  /* ── Load profile ───────────────────────────────────── */
+  async function loadProfile(user) {
+    try {
+      const snap = await db.collection('users').doc(user.uid).get();
+      userDoc = snap.exists ? snap.data() : {};
+
+      const displayName = userDoc.displayName || user.displayName || 'Utilisateur';
+      const email       = user.email || '';
+      const role        = userDoc.role || 'user';
+      const isVip       = userDoc.isVip || false;
+      const createdAt   = userDoc.createdAt ? userDoc.createdAt.toDate() : new Date();
+
+      // Avatar initials
+      document.getElementById('avatarInitial').textContent = displayName.charAt(0).toUpperCase();
+
+      // Meta
+      document.getElementById('profileName').textContent  = displayName;
+      document.getElementById('profileEmail').textContent = email;
+      document.getElementById('profileJoined').textContent = 'Membre depuis ' + createdAt.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+
+      // Badge
+      const badgeEl = document.getElementById('profileBadge');
+      const badgeMap = { admin: ['badge-admin','Administrateur'], moderator: ['badge-mod','Modérateur'], vip: ['badge-vip','VIP'], user: ['badge-user','Utilisateur'] };
+      const effectiveRole = isVip ? 'vip' : role;
+      const [cls, label] = badgeMap[effectiveRole] || badgeMap.user;
+      badgeEl.className = 'profile-badge ' + cls;
+      badgeEl.textContent = label;
+
+      // Stats
+      const daysActive = Math.floor((Date.now() - createdAt.getTime()) / 86400000);
+      document.getElementById('statDaysActive').textContent = daysActive;
+      document.getElementById('statStatus').textContent = isVip ? '👑 VIP' : role === 'admin' ? '🛡️' : '✓';
+
+      // Load message count
+      db.collection('messages').where('uid','==',user.uid).get()
+        .then(s => document.getElementById('statMessages').textContent = s.size);
+
+      // Load donation count
+      db.collection('donations').where('uid','==',user.uid).get()
+        .then(s => document.getElementById('statDonations').textContent = s.size);
+
+      // Form fields
+      document.getElementById('inputDisplayName').value = displayName;
+      document.getElementById('inputBio').value         = userDoc.bio || '';
+      document.getElementById('inputEmail').value       = email;
+      document.getElementById('inputLang').value        = userDoc.lang || 'fr';
+      updateBioCounter();
+
+      // Notification prefs
+      const prefs = userDoc.notifPrefs || {};
+      document.getElementById('notifChat').checked  = prefs.chat !== false;
+      document.getElementById('notifNews').checked  = prefs.news !== false;
+      document.getElementById('notifLive').checked  = prefs.live  || false;
+      document.getElementById('notifEmail').checked = prefs.email || false;
+
+      // VIP block
+      renderVipBlock(isVip, userDoc.vipExpires);
+
+      // Google link status
+      const googleProvider = user.providerData.find(p => p.providerId === 'google.com');
+      if (googleProvider) {
+        document.getElementById('googleLinked').textContent = googleProvider.email;
+        document.getElementById('googleLinkBtn').textContent = 'Lié ✓';
+        document.getElementById('googleLinkBtn').disabled = true;
+        document.getElementById('googleLinkBtn').style.background = 'var(--green)';
+      }
+
+      // Activity feed (last login)
+      renderActivity(userDoc);
+
+    } catch(e) {
+      console.error(e);
+      toast('Erreur de chargement du profil', 'error');
+    }
+  }
+
+  /* ── VIP block ─────────────────────────────────────── */
+  function renderVipBlock(isVip, vipExpires) {
+    const body = document.getElementById('vipBody');
+    if (isVip) {
+      const exp = vipExpires ? vipExpires.toDate().toLocaleDateString('fr-FR') : 'Illimité';
+      body.innerHTML = `
+        <span class="vip-crown">👑</span>
+        <div class="vip-active-label">Membre VIP Actif</div>
+        <div class="vip-expires">Expire le : ${exp}</div>
+        <ul class="vip-perks">
+          <li>Chat VIP exclusif</li>
+          <li>Contenus premium débloqués</li>
+          <li>Badge VIP doré</li>
+          <li>Sans publicités popup</li>
+          <li>Replays illimités</li>
+        </ul>
+      `;
+    } else {
+      body.innerHTML = `
+        <div class="upgrade-cta">
+          <p>Débloquez les contenus exclusifs, le chat VIP et bien plus encore.</p>
+          <a href="vip.html" class="btn-upgrade">👑 Devenir VIP</a>
+        </div>
+      `;
+    }
+  }
+
+  /* ── Activity feed ──────────────────────────────────── */
+  function renderActivity(data) {
+    const feed = document.getElementById('activityFeed');
+    const now  = new Date();
+    const items = [
+      { icon: '🔑', cls: 'act-login', text: 'Connexion depuis un navigateur web', time: now },
+      { icon: '💬', cls: 'act-chat',  text: 'Participation au chat en direct',    time: new Date(now - 3600000) },
+    ];
+    if (data.isVip) items.push({ icon: '👑', cls: 'act-vip', text: 'Statut VIP activé', time: data.vipActivatedAt ? data.vipActivatedAt.toDate() : new Date(now - 86400000) });
+
+    feed.innerHTML = items.map(item => `
+      <div class="activity-item">
+        <div class="activity-icon ${item.cls}">${item.icon}</div>
+        <div>
+          <div class="activity-text">${item.text}</div>
+          <div class="activity-time">${item.time.toLocaleString('fr-FR')}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  /* ── Bio counter ────────────────────────────────────── */
+  function updateBioCounter() {
+    const bio = document.getElementById('inputBio');
+    document.getElementById('bioCounter').textContent = (bio.value.length) + '/160';
+  }
+  document.getElementById('inputBio').addEventListener('input', updateBioCounter);
+
+  /* ── Password strength ──────────────────────────────── */
+  window.checkPwStrength = function(val) {
+    const fill = document.getElementById('pwFill');
+    const text = document.getElementById('pwText');
+    let score = 0;
+    if (val.length >= 6)  score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { pct:0,   color:'var(--bg4)',      label:'' },
+      { pct:20,  color:'var(--red)',      label:'Très faible' },
+      { pct:40,  color:'#f97316',         label:'Faible' },
+      { pct:60,  color:'var(--gold)',     label:'Moyen' },
+      { pct:80,  color:'#84cc16',         label:'Fort' },
+      { pct:100, color:'var(--green)',    label:'Très fort' },
+    ];
+    const l = levels[score] || levels[0];
+    fill.style.width    = l.pct + '%';
+    fill.style.background = l.color;
+    text.textContent    = l.label;
+  };
+
+  /* ── Save profile ───────────────────────────────────── */
+  window.saveProfile = async function() {
+    if (!currentUser) return;
+    const btn = document.getElementById('saveProfileBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sauvegarde…';
+
+    try {
+      const newName = document.getElementById('inputDisplayName').value.trim();
+      const bio     = document.getElementById('inputBio').value.trim();
+      const lang    = document.getElementById('inputLang').value;
+
+      if (!newName) { toast('Le nom ne peut pas être vide', 'error'); return; }
+
+      await db.collection('users').doc(currentUser.uid).update({
+        displayName: newName, bio, lang, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      await currentUser.updateProfile({ displayName: newName });
+
+      // Update UI
+      document.getElementById('profileName').textContent = newName;
+      document.getElementById('avatarInitial').textContent = newName.charAt(0).toUpperCase();
+      toast('Profil mis à jour avec succès !', 'success');
+    } catch(e) {
+      toast('Erreur : ' + e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '💾 Sauvegarder le profil';
+    }
+  };
+
+  /* ── Change password ────────────────────────────────── */
+  window.changePassword = async function() {
+    const current = document.getElementById('inputCurrentPw').value;
+    const next    = document.getElementById('inputNewPw').value;
+    const confirm = document.getElementById('inputConfirmPw').value;
+
+    if (!current || !next || !confirm) { toast('Remplissez tous les champs', 'error'); return; }
+    if (next !== confirm)              { toast('Les mots de passe ne correspondent pas', 'error'); return; }
+    if (next.length < 6)               { toast('Minimum 6 caractères requis', 'error'); return; }
+
+    try {
+      const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, current);
+      await currentUser.reauthenticateWithCredential(credential);
+      await currentUser.updatePassword(next);
+      toast('Mot de passe mis à jour !', 'success');
+      document.getElementById('inputCurrentPw').value = '';
+      document.getElementById('inputNewPw').value     = '';
+      document.getElementById('inputConfirmPw').value = '';
+    } catch(e) {
+      const msg = e.code === 'auth/wrong-password' ? 'Mot de passe actuel incorrect' : e.message;
+      toast(msg, 'error');
+    }
+  };
+
+  /* ── Notification prefs ─────────────────────────────── */
+  window.saveNotifPref = async function(key, val) {
+    if (!currentUser) return;
+    try {
+      await db.collection('users').doc(currentUser.uid).update({
+        ['notifPrefs.' + key]: val
+      });
+    } catch(e) { console.error(e); }
+  };
+
+  /* ── Link Google ────────────────────────────────────── */
+  window.linkGoogle = async function() {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    try {
+      const result = await currentUser.linkWithPopup(provider);
+      document.getElementById('googleLinked').textContent = result.user.email;
+      document.getElementById('googleLinkBtn').textContent = 'Lié ✓';
+      document.getElementById('googleLinkBtn').disabled = true;
+      document.getElementById('googleLinkBtn').style.background = 'var(--green)';
+      toast('Compte Google lié avec succès !', 'success');
+    } catch(e) {
+      toast('Erreur : ' + e.message, 'error');
+    }
+  };
+
+  /* ── Export data ────────────────────────────────────── */
+  window.exportData = async function() {
+    if (!currentUser) return;
+    toast('Génération de l\'export…');
+    try {
+      const userSnap = await db.collection('users').doc(currentUser.uid).get();
+      const msgSnap  = await db.collection('messages').where('uid','==',currentUser.uid).limit(100).get();
+      const data = {
+        profile: userSnap.data(),
+        messages: msgSnap.docs.map(d => d.data()),
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+      const a    = document.createElement('a');
+      a.href     = URL.createObjectURL(blob);
+      a.download = 'rtsh-profil-export.json';
+      a.click();
+      toast('Export téléchargé !', 'success');
+    } catch(e) {
+      toast('Erreur d\'export : ' + e.message, 'error');
+    }
+  };
+
+  /* ── Delete account ─────────────────────────────────── */
+  window.deleteAccount = async function() {
+    const pw = document.getElementById('deleteConfirmPw').value;
+    if (!pw) { toast('Entrez votre mot de passe pour confirmer', 'error'); return; }
+    try {
+      const credential = firebase.auth.EmailAuthProvider.credential(currentUser.email, pw);
+      await currentUser.reauthenticateWithCredential(credential);
+      // Soft delete — mark as deleted in Firestore
+      await db.collection('users').doc(currentUser.uid).update({ deleted: true, deletedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await currentUser.delete();
+      window.location.href = '../index.html';
+    } catch(e) {
+      const msg = e.code === 'auth/wrong-password' ? 'Mot de passe incorrect' : e.message;
+      toast(msg, 'error');
+    }
+  };
+
+  /* ── Logout ─────────────────────────────────────────── */
+  document.getElementById('logoutBtn').addEventListener('click', async (e) => {
+    e.preventDefault();
+    await auth.signOut();
+    window.location.href = '../index.html';
+  });
+
+})();
+</script>
+</body>
+</html>

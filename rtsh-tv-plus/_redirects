@@ -1,0 +1,12 @@
+# RTSH TV PLUS — Netlify Redirects
+# Pretty URL aliases → actual HTML files
+
+/login      /pages/login.html    200
+/register   /pages/register.html 200
+/vip        /pages/vip.html      200
+/admin      /pages/admin.html    200
+/profile    /pages/profile.html  200
+/donate     /pages/donate.html   200
+
+# 404 fallback
+/*          /index.html          404

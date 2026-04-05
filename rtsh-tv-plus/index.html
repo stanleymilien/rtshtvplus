@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="RTSH TV PLUS — La télévision haïtienne en ligne. Regardez en direct, chattez avec la communauté, accédez au contenu VIP.">
+  <meta property="og:title" content="RTSH TV PLUS — Télévision haïtienne en ligne">
+  <meta property="og:description" content="Live TV, Chat en direct, VIP exclusif">
+  <meta property="og:type" content="website">
+  <title>RTSH TV PLUS — Live</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📺</text></svg>">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     LOADING SCREEN
+═══════════════════════════════════════════════════════════ -->
+<div id="loading-screen">
+  <div class="loader-logo">RTSH <span>TV</span> PLUS</div>
+  <div class="loader-bar"><div class="loader-bar-inner"></div></div>
+  <p style="font-size:13px;color:var(--text-dim);letter-spacing:0.1em">CHARGEMENT...</p>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TOAST CONTAINER
+═══════════════════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     POPUP AD
+═══════════════════════════════════════════════════════════ -->
+<div id="popup-ad" class="hidden">
+  <div class="popup-ad-inner">
+    <div class="popup-ad-header">
+      <span class="popup-ad-label">Publicité</span>
+      <button class="popup-ad-close" id="popup-ad-close-btn" onclick="App.closePopupAd()">✕</button>
+    </div>
+    <div class="popup-ad-content" id="popup-ad-content">
+      <div class="ad-placeholder">📺 Votre publicité ici</div>
+    </div>
+    <div class="popup-ad-footer">
+      <span id="popup-ad-countdown"></span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ANNOUNCEMENT BAR
+═══════════════════════════════════════════════════════════ -->
+<div id="announcement-bar" style="display:none">
+  <span class="ann-icon">📢</span>
+  <span id="announcement-text">Annonce</span>
+  <button class="ann-close" onclick="App.closeAnnouncement()">✕</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     STICKY HEADER
+═══════════════════════════════════════════════════════════ -->
+<header id="main-header">
+  <!-- Logo -->
+  <a href="index.html" class="header-logo">RTSH <span>TV</span><sup>PLUS</sup></a>
+
+  <!-- Desktop Nav -->
+  <nav class="header-nav">
+    <a href="index.html" class="active">🔴 Direct</a>
+    <a href="pages/vip.html">👑 VIP</a>
+    <a href="pages/donate.html">❤️ Soutenir</a>
+    <a href="#schedule-section" onclick="document.getElementById('schedule-section').scrollIntoView({behavior:'smooth'})">📅 Programme</a>
+    <a href="pages/admin.html" data-auth="admin">⚙️ Admin</a>
+  </nav>
+
+  <!-- Actions -->
+  <div class="header-actions">
+    <div id="online-count">
+      <span id="online-count-num">0</span> en ligne
+    </div>
+
+    <button class="btn-icon" id="theme-toggle" title="Thème" aria-label="Changer thème">☀️</button>
+
+    <!-- Logged in -->
+    <div data-auth="logged-in" style="display:none;align-items:center;gap:8px" class="flex">
+      <a href="pages/profile.html" class="header-user">
+        <div class="avatar" id="header-avatar">U</div>
+        <span id="header-username" class="truncate" style="max-width:100px">Utilisateur</span>
+      </a>
+      <button class="btn btn-secondary btn-sm" onclick="App.handleLogout()">Déco.</button>
+    </div>
+
+    <!-- Logged out -->
+    <div data-auth="logged-out" class="flex gap-2">
+      <a href="pages/login.html" class="btn btn-outline btn-sm">Connexion</a>
+      <a href="pages/register.html" class="btn btn-primary btn-sm">S'inscrire</a>
+    </div>
+
+    <!-- Mobile hamburger -->
+    <button class="hamburger-btn" onclick="App.toggleMobileNav()" aria-label="Menu">☰</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MOBILE NAV
+═══════════════════════════════════════════════════════════ -->
+<nav class="mobile-nav" id="mobile-nav">
+  <a class="mobile-nav-item" href="index.html" onclick="App.toggleMobileNav()">🔴 Direct</a>
+  <a class="mobile-nav-item" href="pages/vip.html" onclick="App.toggleMobileNav()">👑 VIP</a>
+  <a class="mobile-nav-item" href="pages/donate.html" onclick="App.toggleMobileNav()">❤️ Soutenir</a>
+  <a class="mobile-nav-item" href="pages/profile.html" data-auth="logged-in" onclick="App.toggleMobileNav()">👤 Profil</a>
+  <a class="mobile-nav-item" href="pages/admin.html" data-auth="admin" onclick="App.toggleMobileNav()">⚙️ Admin</a>
+  <div style="height:1px;background:var(--glass-border);margin:8px 0"></div>
+  <div data-auth="logged-in">
+    <div class="mobile-nav-item" onclick="App.handleLogout()">🚪 Déconnexion</div>
+  </div>
+  <div data-auth="logged-out">
+    <a class="mobile-nav-item" href="pages/login.html">🔑 Connexion</a>
+    <a class="mobile-nav-item" href="pages/register.html">✍️ S'inscrire</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     NEWS TICKER
+═══════════════════════════════════════════════════════════ -->
+<div id="news-ticker">
+  <div class="ticker-label">FLASH INFO</div>
+  <div class="ticker-wrapper">
+    <div class="ticker-track" id="ticker-track">
+      <span class="ticker-item">Bienvenue sur RTSH TV PLUS — La télévision haïtienne en ligne</span>
+      <span class="ticker-item">Regardez en direct 24h/24 · 7j/7</span>
+      <span class="ticker-item">Rejoignez la communauté VIP pour accéder au contenu exclusif</span>
+      <span class="ticker-item">Bienvenue sur RTSH TV PLUS — La télévision haïtienne en ligne</span>
+      <span class="ticker-item">Regardez en direct 24h/24 · 7j/7</span>
+      <span class="ticker-item">Rejoignez la communauté VIP pour accéder au contenu exclusif</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     HEADER BANNER AD
+═══════════════════════════════════════════════════════════ -->
+<div style="padding:6px 16px;background:var(--bg2);border-bottom:1px solid var(--glass-border)">
+  <div id="ad-header" class="ad-slot ad-slot-banner" style="max-width:728px;margin:0 auto;height:60px">
+    <span class="ad-label">pub</span>
+    <span class="ad-placeholder" style="font-size:11px;color:var(--text-dim)">728 × 60 — Bannière publicitaire</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MAIN LAYOUT
+═══════════════════════════════════════════════════════════ -->
+<div id="main-layout">
+
+  <!-- ── LEFT: Main Content ─────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- Channel Tabs -->
+    <div id="channel-tabs">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Video Player -->
+    <div id="player-container">
+      <div class="player-header">
+        <div class="player-channel-info">
+          <div class="channel-icon">R</div>
+          <div>
+            <div class="channel-name" id="channel-name">RTSH 1</div>
+            <div class="channel-show" id="channel-show">En direct</div>
+          </div>
+        </div>
+        <div class="player-controls-top">
+          <span class="badge badge-live">LIVE</span>
+          <button class="player-btn" onclick="App.toggleFullscreen()" title="Plein écran">⛶</button>
+        </div>
+      </div>
+
+      <div id="video-wrapper">
+        <!-- Offline fallback -->
+        <div id="offline-screen" style="display:none">
+          <div class="offline-icon">📡</div>
+          <div class="offline-title">Hors Antenne</div>
+          <div class="offline-sub">Ce canal n'est pas actuellement disponible. Revenez bientôt.</div>
+        </div>
+      </div>
+
+      <div class="player-footer">
+        <div class="volume-control">
+          <span id="vol-icon" style="font-size:18px">🔊</span>
+          <input type="range" min="0" max="100" value="80"
+                 oninput="App.setVolume(this.value)" aria-label="Volume">
+        </div>
+        <div class="flex gap-2">
+          <a href="pages/donate.html" class="player-btn">❤️ Soutenir</a>
+          <button class="player-btn" onclick="document.getElementById('chat-input')?.focus()">💬 Chat</button>
+        </div>
+        <div class="flex gap-2">
+          <a href="https://facebook.com" target="_blank" id="share-fb" class="player-btn" rel="noopener">f</a>
+          <a href="https://twitter.com" target="_blank" id="share-tw" class="player-btn" rel="noopener">𝕏</a>
+          <a href="https://wa.me" target="_blank" id="share-wa" class="player-btn" rel="noopener">💬</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Ad (mobile) -->
+    <div id="ad-sidebar-mobile" class="ad-slot" style="height:100px;display:none">
+      <span class="ad-label">pub</span>
+      <span class="ad-placeholder" style="font-size:11px;color:var(--text-dim)">Mobile Banner Ad</span>
+    </div>
+
+    <!-- Schedule -->
+    <section id="schedule-section">
+      <div class="section-title">Programme du Jour</div>
+      <div class="schedule-grid" id="schedule-list">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── RIGHT: Sidebar ────────────────────────────────── -->
+  <aside class="sidebar">
+
+    <!-- Sidebar Ad -->
+    <div style="padding:10px;border-bottom:1px solid var(--glass-border)">
+      <div id="ad-sidebar" class="ad-slot ad-slot-sidebar">
+        <span class="ad-label">pub</span>
+        <span class="ad-placeholder" style="font-size:11px;color:var(--text-dim)">300 × 250</span>
+      </div>
+    </div>
+
+    <!-- Chat Panel -->
+    <div id="chat-panel">
+      <div class="chat-header">
+        <span class="chat-title">💬 Chat Live</span>
+        <div class="chat-tabs">
+          <button class="chat-tab active" id="chat-tab-public">Public</button>
+          <button class="chat-tab vip-tab" id="chat-tab-vip">👑 VIP</button>
+        </div>
+      </div>
+
+      <!-- Emoji Bar -->
+      <div style="padding:6px 10px;border-bottom:1px solid var(--glass-border)">
+        <div class="emoji-row">
+          <button class="emoji-btn" aria-label="emoji">🔥</button>
+          <button class="emoji-btn" aria-label="emoji">❤️</button>
+          <button class="emoji-btn" aria-label="emoji">👏</button>
+          <button class="emoji-btn" aria-label="emoji">😂</button>
+          <button class="emoji-btn" aria-label="emoji">😍</button>
+          <button class="emoji-btn" aria-label="emoji">🇭🇹</button>
+          <button class="emoji-btn" aria-label="emoji">💪</button>
+          <button class="emoji-btn" aria-label="emoji">👍</button>
+          <button class="emoji-btn" aria-label="emoji">🎉</button>
+          <button class="emoji-btn" aria-label="emoji">📺</button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div id="chat-messages">
+        <div class="system-message">👋 Bienvenue sur RTSH TV PLUS! Soyez respectueux.</div>
+      </div>
+
+      <!-- Typing -->
+      <div style="padding:2px 12px">
+        <div class="typing-indicator" id="typing-indicator"></div>
+      </div>
+
+      <!-- Slow Mode Indicator -->
+      <div class="chat-slow-mode" id="slow-mode-indicator" style="display:none">
+        ⏱️ Mode lent activé par les modérateurs
+      </div>
+
+      <!-- Input -->
+      <div class="chat-footer" id="chat-footer">
+        <div data-auth="logged-in" style="display:none">
+          <div id="chat-input-row">
+            <textarea id="chat-input" placeholder="Votre message..." rows="1"
+                      maxlength="500" aria-label="Message du chat"></textarea>
+            <button id="send-btn" aria-label="Envoyer">➤</button>
+          </div>
+        </div>
+        <div data-auth="logged-out">
+          <div style="text-align:center;padding:8px">
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px">
+              Connectez-vous pour chatter
+            </p>
+            <a href="pages/login.html" class="btn btn-primary btn-sm btn-full">Se connecter</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════════════ -->
+<footer style="background:var(--bg2);border-top:1px solid var(--glass-border);padding:24px 20px;margin-top:auto">
+  <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+    <div>
+      <div class="header-logo" style="font-size:22px">RTSH <span style="color:var(--red)">TV</span><sup style="font-size:10px;color:var(--blue-light);vertical-align:super;margin-left:2px">PLUS</sup></div>
+      <p style="font-size:12px;color:var(--text-dim);margin-top:4px">© 2025 RTSH TV PLUS. Tous droits réservés.</p>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <a href="pages/vip.html" style="font-size:13px;color:var(--text-muted)">VIP</a>
+      <a href="pages/donate.html" style="font-size:13px;color:var(--text-muted)">Soutenir</a>
+      <a href="pages/login.html" style="font-size:13px;color:var(--text-muted)">Connexion</a>
+      <a href="pages/register.html" style="font-size:13px;color:var(--text-muted)">S'inscrire</a>
+    </div>
+    <div style="display:flex;gap:10px">
+      <a href="#" style="font-size:20px" title="Facebook">📘</a>
+      <a href="#" style="font-size:20px" title="Twitter">🐦</a>
+      <a href="#" style="font-size:20px" title="YouTube">▶️</a>
+      <a href="#" style="font-size:20px" title="WhatsApp">💬</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════════════
+     FIREBASE SDKS
+═══════════════════════════════════════════════════════════ -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<!-- App Scripts -->
+<script src="firebase-config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

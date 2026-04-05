@@ -1,0 +1,66 @@
+# ============================================================
+#   RTSH TV PLUS — Netlify Configuration
+#   Deploy: drag-and-drop folder or connect GitHub repo
+# ============================================================
+
+[build]
+  publish = "."
+
+# ── Security headers ──────────────────────────────────────
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options        = "SAMEORIGIN"
+    X-Content-Type-Options = "nosniff"
+    X-XSS-Protection       = "1; mode=block"
+    Referrer-Policy        = "strict-origin-when-cross-origin"
+    Permissions-Policy     = "camera=(), microphone=(), geolocation=()"
+
+# Allow embedding YouTube (for the live player)
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Content-Security-Policy = "frame-src 'self' https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com; default-src 'self' https:; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://www.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.firebaseio.com https://*.googleapis.com wss://*.firebaseio.com;"
+
+# ── Redirects ─────────────────────────────────────────────
+# Redirect /login → /pages/login.html  (pretty URLs)
+[[redirects]]
+  from   = "/login"
+  to     = "/pages/login.html"
+  status = 200
+
+[[redirects]]
+  from   = "/register"
+  to     = "/pages/register.html"
+  status = 200
+
+[[redirects]]
+  from   = "/vip"
+  to     = "/pages/vip.html"
+  status = 200
+
+[[redirects]]
+  from   = "/admin"
+  to     = "/pages/admin.html"
+  status = 200
+
+[[redirects]]
+  from   = "/profile"
+  to     = "/pages/profile.html"
+  status = 200
+
+[[redirects]]
+  from   = "/donate"
+  to     = "/pages/donate.html"
+  status = 200
+
+# ── Cache static assets ───────────────────────────────────
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"

@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Faire un Don — RTSH TV PLUS</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <style>
+    /* ── Donate Page Styles ────────────────────────────── */
+    body { background: var(--bg); min-height: 100vh; }
+
+    /* Sub Header */
+    .sub-header {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px; position: sticky; top: 0; z-index: 100;
+    }
+    .sub-logo {
+      font-family: var(--font-head); font-size: 20px; font-weight: 900;
+      letter-spacing: .08em; text-transform: uppercase; color: var(--text);
+    }
+    .sub-logo span { color: var(--red); }
+    .sub-header a { font-size: 13px; color: var(--text-muted); font-family: var(--font-head); text-transform: uppercase; letter-spacing: .06em; }
+    .sub-header a:hover { color: var(--text); }
+
+    /* Hero */
+    .donate-hero {
+      background: linear-gradient(160deg, #0a0f1e 0%, #12002a 50%, #1a0008 100%);
+      text-align: center;
+      padding: 64px 20px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .donate-hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(232,33,44,0.15), transparent);
+    }
+    .donate-hero::after {
+      content: '❤️';
+      position: absolute;
+      font-size: 200px;
+      opacity: 0.04;
+      top: -20px; right: -20px;
+      user-select: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(232,33,44,0.15);
+      border: 1px solid rgba(232,33,44,0.3);
+      color: var(--red);
+      border-radius: 20px;
+      padding: 5px 16px;
+      font-family: var(--font-head);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero-title {
+      font-family: var(--font-head);
+      font-size: clamp(32px, 6vw, 56px);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--text);
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .hero-title span { color: var(--red); }
+    .hero-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.7;
+      position: relative;
+    }
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat-num { font-family: var(--font-head); font-size: 28px; font-weight: 800; color: var(--text); }
+    .hero-stat-lbl { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .07em; font-family: var(--font-head); margin-top: 2px; }
+
+    /* Main layout */
+    .donate-layout {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 48px 16px 80px;
+    }
+
+    /* Section title */
+    .section-title {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .section-title span {
+      display: inline-block;
+      width: 4px; height: 20px;
+      background: var(--red);
+      border-radius: 2px;
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+
+    /* Donation form card */
+    .donate-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 760px) { .donate-grid { grid-template-columns: 1fr; } }
+
+    .d-card {
+      background: var(--bg2);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .d-card-head {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--glass-border);
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text);
+    }
+    .d-card-body { padding: 22px; }
+
+    /* Amount selector */
+    .amount-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .amount-btn {
+      background: var(--bg3);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--trans);
+      font-family: var(--font-head);
+    }
+    .amount-btn .a-htg { font-size: 18px; font-weight: 800; display: block; }
+    .amount-btn .a-usd { font-size: 11px; color: var(--text-muted); display: block; margin-top: 2px; }
+    .amount-btn.active {
+      border-color: var(--red);
+      background: rgba(232,33,44,0.12);
+      box-shadow: 0 0 0 1px var(--red);
+    }
+    .amount-btn:hover:not(.active) { border-color: var(--blue-light); }
+
+    .custom-amount-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .custom-amount-wrap .currency-tag {
+      position: absolute;
+      left: 14px; top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-head);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .custom-amount-wrap input {
+      padding-left: 52px;
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* Payment method tabs */
+    .pm-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .pm-tab {
+      flex: 1;
+      min-width: 80px;
+      background: var(--bg3);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      border-radius: var(--radius);
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--trans);
+      font-family: var(--font-head);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .pm-tab .pm-icon { font-size: 20px; display: block; margin-bottom: 4px; }
+    .pm-tab.active { border-color: var(--blue-light); color: var(--text); background: rgba(45,126,247,0.08); }
+    .pm-tab:hover:not(.active) { border-color: var(--text-dim); color: var(--text); }
+
+    /* Payment instructions panel */
+    .pm-panel { display: none; }
+    .pm-panel.active { display: block; }
+    .pm-instr {
+      background: var(--bg3);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .pm-instr-title {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .pm-number {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: .08em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .copy-btn {
+      background: var(--bg4);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-family: var(--font-head);
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: var(--trans);
+    }
+    .copy-btn:hover { border-color: var(--blue-light); color: var(--blue-light); }
+    .pm-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .pm-steps li {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      line-height: 1.5;
+    }
+    .step-num {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Confirmation form fields */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .field-label {
+      font-size: 12px;
+      font-family: var(--font-head);
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--text-muted);
+    }
+
+    .btn-donate {
+      width: 100%;
+      background: linear-gradient(135deg, var(--red) 0%, #c01018 100%);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 16px;
+      font-family: var(--font-head);
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: var(--trans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn-donate:hover { transform: translateY(-2px); box-shadow: var(--shadow-red); }
+    .btn-donate:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .secure-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--font-head);
+      letter-spacing: .05em;
+    }
+
+    /* Sidebar summary */
+    .summary-card {
+      position: sticky;
+      top: 76px;
+    }
+    .summary-amount {
+      text-align: center;
+      padding: 24px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .summary-amt-label { font-size: 12px; color: var(--text-muted); font-family: var(--font-head); letter-spacing: .07em; text-transform: uppercase; }
+    .summary-amt-num   { font-family: var(--font-head); font-size: 44px; font-weight: 900; color: var(--text); line-height: 1; margin-top: 4px; }
+    .summary-amt-cur   { font-size: 16px; color: var(--text-muted); font-family: var(--font-head); font-weight: 600; margin-top: 4px; }
+    .summary-usd       { font-size: 13px; color: var(--green); font-family: var(--font-mono); margin-top: 6px; }
+
+    .summary-rows { padding: 16px 22px; display: flex; flex-direction: column; gap: 10px; }
+    .summary-row  { display: flex; justify-content: space-between; font-size: 13px; }
+    .summary-row .sk { color: var(--text-muted); }
+    .summary-row .sv { color: var(--text); font-weight: 600; font-family: var(--font-head); }
+
+    .impact-list {
+      padding: 0 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .impact-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .impact-icon { font-size: 18px; flex-shrink: 0; }
+
+    /* Donors list */
+    .donors-section { margin-top: 48px; }
+    .donors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .donor-card {
+      background: var(--bg2);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .donor-avatar {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-head);
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .donor-name  { font-size: 14px; color: var(--text); font-weight: 600; }
+    .donor-amt   { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
+
+    /* Success overlay */
+    .success-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .success-overlay.hidden { display: none; }
+    .success-box {
+      background: var(--bg2);
+      border: 1px solid var(--green);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      animation: popIn .4s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .success-check { font-size: 60px; margin-bottom: 16px; display: block; }
+    .success-title { font-family: var(--font-head); font-size: 26px; font-weight: 800; color: var(--green); margin-bottom: 8px; }
+    .success-msg   { font-size: 14px; color: var(--text-muted); line-height: 1.7; margin-bottom: 24px; }
+    .success-ref   { font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); margin-bottom: 20px; }
+    .btn-back {
+      display: inline-block;
+      background: var(--green);
+      color: #000;
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 28px;
+      font-family: var(--font-head);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      transition: var(--trans);
+    }
+    .btn-back:hover { transform: scale(1.04); color: #000; }
+
+    /* Toast */
+    .d-toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--bg3);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      font-size: 14px; color: var(--text);
+      box-shadow: var(--shadow);
+      z-index: 9999;
+      transform: translateY(60px); opacity: 0;
+      transition: all .3s;
+      min-width: 220px;
+    }
+    .d-toast.show { transform: translateY(0); opacity: 1; }
+    .d-toast.success { border-color: var(--green); }
+    .d-toast.error   { border-color: var(--red); }
+
+    @media (max-width: 480px) {
+      .amount-grid { grid-template-columns: repeat(2, 1fr); }
+      .pm-tabs { gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sub Header -->
+<header class="sub-header">
+  <a href="../index.html" class="sub-logo">RTSH TV <span>PLUS</span></a>
+  <nav style="display:flex;align-items:center;gap:16px;">
+    <a href="../index.html">📺 Live</a>
+    <a href="vip.html">👑 VIP</a>
+  </nav>
+</header>
+
+<!-- Hero -->
+<section class="donate-hero">
+  <div class="hero-tag">❤️ Soutenez RTSH TV</div>
+  <h1 class="hero-title">Aidez-nous à rester <span>en antenne</span></h1>
+  <p class="hero-subtitle">Votre don contribue directement à la production, la diffusion et l'amélioration de RTSH TV PLUS — la télévision haïtienne en ligne.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num" id="totalDonors">—</div>
+      <div class="hero-stat-lbl">Donateurs</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num" id="totalRaised">—</div>
+      <div class="hero-stat-lbl">HTG Collectés</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">24/7</div>
+      <div class="hero-stat-lbl">En Direct</div>
+    </div>
+  </div>
+</section>
+
+<!-- Main -->
+<main class="donate-layout">
+
+  <div class="donate-grid">
+
+    <!-- LEFT: Donation Form -->
+    <div>
+      <!-- Amount -->
+      <div class="d-card" style="margin-bottom:24px;">
+        <div class="d-card-head">💰 Choisissez un montant</div>
+        <div class="d-card-body">
+          <div class="amount-grid" id="amountGrid">
+            <div class="amount-btn active" data-htg="250" onclick="selectAmount(this, 250)">
+              <span class="a-htg">250 HTG</span>
+              <span class="a-usd">≈ $2</span>
+            </div>
+            <div class="amount-btn" data-htg="500" onclick="selectAmount(this, 500)">
+              <span class="a-htg">500 HTG</span>
+              <span class="a-usd">≈ $4</span>
+            </div>
+            <div class="amount-btn" data-htg="1000" onclick="selectAmount(this, 1000)">
+              <span class="a-htg">1 000 HTG</span>
+              <span class="a-usd">≈ $8</span>
+            </div>
+            <div class="amount-btn" data-htg="2500" onclick="selectAmount(this, 2500)">
+              <span class="a-htg">2 500 HTG</span>
+              <span class="a-usd">≈ $20</span>
+            </div>
+            <div class="amount-btn" data-htg="5000" onclick="selectAmount(this, 5000)">
+              <span class="a-htg">5 000 HTG</span>
+              <span class="a-usd">≈ $40</span>
+            </div>
+            <div class="amount-btn" data-htg="0" onclick="selectAmount(this, 0); document.getElementById('customAmountInput').focus()">
+              <span class="a-htg">Autre</span>
+              <span class="a-usd">Montant libre</span>
+            </div>
+          </div>
+
+          <div class="custom-amount-wrap" id="customAmountWrap" style="display:none;">
+            <span class="currency-tag">HTG</span>
+            <input type="number" id="customAmountInput" placeholder="Entrez un montant" min="10" oninput="updateCustomAmount(this.value)" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Method -->
+      <div class="d-card" style="margin-bottom:24px;">
+        <div class="d-card-head">💳 Méthode de paiement</div>
+        <div class="d-card-body">
+          <div class="pm-tabs">
+            <div class="pm-tab active" onclick="selectPM('moncash', this)">
+              <span class="pm-icon">📱</span>MonCash
+            </div>
+            <div class="pm-tab" onclick="selectPM('natcash', this)">
+              <span class="pm-icon">💚</span>NatCash
+            </div>
+            <div class="pm-tab" onclick="selectPM('paypal', this)">
+              <span class="pm-icon">🔵</span>PayPal
+            </div>
+            <div class="pm-tab" onclick="selectPM('crypto', this)">
+              <span class="pm-icon">₿</span>Crypto
+            </div>
+          </div>
+
+          <!-- MonCash -->
+          <div class="pm-panel active" id="panel-moncash">
+            <div class="pm-instr">
+              <div class="pm-instr-title">Numéro MonCash</div>
+              <div class="pm-number">
+                <span>+509 4X XX XX XX</span>
+                <button class="copy-btn" onclick="copyText('+50940000000', this)">📋 Copier</button>
+              </div>
+            </div>
+            <ul class="pm-steps">
+              <li><span class="step-num">1</span> Ouvrez l'application MonCash sur votre téléphone</li>
+              <li><span class="step-num">2</span> Sélectionnez <strong>Envoyer de l'argent</strong></li>
+              <li><span class="step-num">3</span> Entrez le numéro RTSH TV Plus ci-dessus</li>
+              <li><span class="step-num">4</span> Entrez le montant de votre don en HTG</li>
+              <li><span class="step-num">5</span> Notez votre <strong>numéro de transaction</strong> et remplissez le formulaire ci-dessous</li>
+            </ul>
+          </div>
+
+          <!-- NatCash -->
+          <div class="pm-panel" id="panel-natcash">
+            <div class="pm-instr">
+              <div class="pm-instr-title">Numéro NatCash</div>
+              <div class="pm-number">
+                <span>+509 3X XX XX XX</span>
+                <button class="copy-btn" onclick="copyText('+50930000000', this)">📋 Copier</button>
+              </div>
+            </div>
+            <ul class="pm-steps">
+              <li><span class="step-num">1</span> Ouvrez l'application NatCash</li>
+              <li><span class="step-num">2</span> Allez dans <strong>Transfert</strong></li>
+              <li><span class="step-num">3</span> Entrez le numéro RTSH TV Plus</li>
+              <li><span class="step-num">4</span> Confirmez le montant</li>
+              <li><span class="step-num">5</span> Copiez le <strong>code de transaction</strong> et remplissez ci-dessous</li>
+            </ul>
+          </div>
+
+          <!-- PayPal -->
+          <div class="pm-panel" id="panel-paypal">
+            <div class="pm-instr">
+              <div class="pm-instr-title">Adresse PayPal</div>
+              <div class="pm-number">
+                <span>dons@rtshtv.com</span>
+                <button class="copy-btn" onclick="copyText('dons@rtshtv.com', this)">📋 Copier</button>
+              </div>
+            </div>
+            <ul class="pm-steps">
+              <li><span class="step-num">1</span> Connectez-vous à votre compte PayPal</li>
+              <li><span class="step-num">2</span> Cliquez sur <strong>Envoyer de l'argent</strong></li>
+              <li><span class="step-num">3</span> Entrez l'adresse email ci-dessus</li>
+              <li><span class="step-num">4</span> Entrez le montant en USD</li>
+              <li><span class="step-num">5</span> Copiez l'<strong>ID de transaction PayPal</strong> et remplissez ci-dessous</li>
+            </ul>
+          </div>
+
+          <!-- Crypto -->
+          <div class="pm-panel" id="panel-crypto">
+            <div class="pm-instr">
+              <div class="pm-instr-title">Bitcoin (BTC)</div>
+              <div class="pm-number" style="flex-direction:column;align-items:flex-start;gap:6px;">
+                <span style="font-size:13px;word-break:break-all;">bc1qrtshtvplusxxxxxxxxxxxxxxxxxxx</span>
+                <button class="copy-btn" onclick="copyText('bc1qrtshtvplusxxxxxxxxxxxxxxxxxxx', this)">📋 Copier l'adresse BTC</button>
+              </div>
+            </div>
+            <div class="pm-instr" style="margin-top:10px;">
+              <div class="pm-instr-title">USDT (TRC-20)</div>
+              <div class="pm-number" style="flex-direction:column;align-items:flex-start;gap:6px;">
+                <span style="font-size:13px;word-break:break-all;">TRTSHxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</span>
+                <button class="copy-btn" onclick="copyText('TRTSHxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', this)">📋 Copier l'adresse USDT</button>
+              </div>
+            </div>
+            <ul class="pm-steps" style="margin-top:10px;">
+              <li><span class="step-num">1</span> Envoyez la crypto à l'adresse ci-dessus</li>
+              <li><span class="step-num">2</span> Copiez le <strong>hash de transaction</strong></li>
+              <li><span class="step-num">3</span> Remplissez le formulaire ci-dessous</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Confirmation form -->
+      <div class="d-card">
+        <div class="d-card-head">📝 Confirmer votre don</div>
+        <div class="d-card-body">
+          <div class="field-group">
+            <label class="field-label">Votre nom (optionnel)</label>
+            <input type="text" id="donorName" placeholder="Anonyme si vide" maxlength="50" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Votre email *</label>
+            <input type="email" id="donorEmail" placeholder="pour recevoir la confirmation" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Numéro / ID de transaction *</label>
+            <input type="text" id="donorRef" placeholder="Ex: MC-12345678 ou TXN-XXXXXX" required />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Message (optionnel)</label>
+            <textarea id="donorMessage" placeholder="Un message pour RTSH TV…" rows="3" maxlength="200"></textarea>
+          </div>
+
+          <button class="btn-donate" id="submitDonBtn" onclick="submitDonation()">
+            ❤️ Confirmer le Don
+          </button>
+          <div class="secure-badge">🔒 Traitement sécurisé · Vos données sont protégées</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Summary -->
+    <div class="summary-card">
+      <div class="d-card">
+        <div class="summary-amount">
+          <div class="summary-amt-label">Votre don</div>
+          <div class="summary-amt-num" id="summaryAmt">250</div>
+          <div class="summary-amt-cur">HTG</div>
+          <div class="summary-usd" id="summaryUsd">≈ $2.00 USD</div>
+        </div>
+        <div class="summary-rows">
+          <div class="summary-row">
+            <span class="sk">Méthode</span>
+            <span class="sv" id="summaryMethod">MonCash</span>
+          </div>
+          <div class="summary-row">
+            <span class="sk">Fréquence</span>
+            <span class="sv">Unique</span>
+          </div>
+          <div class="summary-row">
+            <span class="sk">Frais</span>
+            <span class="sv" style="color:var(--green);">Aucun</span>
+          </div>
+        </div>
+        <div class="impact-list">
+          <div style="font-family:var(--font-head);font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:6px;">Votre impact</div>
+          <div class="impact-item"><span class="impact-icon">📡</span>Support de la diffusion en direct</div>
+          <div class="impact-item"><span class="impact-icon">👥</span>Accès gratuit pour tous les Haïtiens</div>
+          <div class="impact-item"><span class="impact-icon">🎬</span>Production de nouveaux contenus</div>
+          <div class="impact-item"><span class="impact-icon">🌐</span>Amélioration de l'infrastructure</div>
+          <div class="impact-item"><span class="impact-icon">❤️</span>Soutien à l'équipe RTSH</div>
+        </div>
+      </div>
+
+      <!-- VIP suggestion -->
+      <div style="background:linear-gradient(135deg,#1a1400,#2d2200);border:1px solid rgba(245,200,66,0.25);border-radius:var(--radius-lg);padding:20px;margin-top:16px;text-align:center;">
+        <div style="font-size:24px;margin-bottom:8px;">👑</div>
+        <div style="font-family:var(--font-head);font-size:16px;font-weight:800;color:var(--gold);margin-bottom:6px;">Devenez membre VIP</div>
+        <p style="font-size:13px;color:rgba(245,200,66,0.6);line-height:1.6;margin-bottom:14px;">Accédez aux contenus exclusifs et au chat VIP dès 500 HTG/mois.</p>
+        <a href="vip.html" style="display:inline-block;background:var(--gold);color:#000;border-radius:var(--radius);padding:10px 20px;font-family:var(--font-head);font-size:14px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;transition:var(--trans);">Voir les plans VIP</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Donors -->
+  <section class="donors-section">
+    <div class="section-title"><span></span>Donateurs récents</div>
+    <div class="donors-grid" id="donorsGrid">
+      <!-- Populated by JS -->
+      <div class="donor-card">
+        <div class="donor-avatar">A</div>
+        <div><div class="donor-name">Anonyme</div><div class="donor-amt">500 HTG</div></div>
+      </div>
+      <div class="donor-card">
+        <div class="donor-avatar">M</div>
+        <div><div class="donor-name">Marie J.</div><div class="donor-amt">1 000 HTG</div></div>
+      </div>
+      <div class="donor-card">
+        <div class="donor-avatar">J</div>
+        <div><div class="donor-name">Jean P.</div><div class="donor-amt">250 HTG</div></div>
+      </div>
+      <div class="donor-card">
+        <div class="donor-avatar">R</div>
+        <div><div class="donor-name">Rose D.</div><div class="donor-amt">2 500 HTG</div></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Success Overlay -->
+<div class="success-overlay hidden" id="successOverlay">
+  <div class="success-box">
+    <span class="success-check">✅</span>
+    <div class="success-title">Merci pour votre don !</div>
+    <p class="success-msg">Votre contribution a été enregistrée et sera vérifiée dans les 24 heures. Vous recevrez une confirmation par email.</p>
+    <div class="success-ref" id="successRef">Référence : —</div>
+    <a href="../index.html" class="btn-back">Retour au Live 📺</a>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="d-toast" id="dToast"></div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="../firebase-config.js"></script>
+
+<script>
+(function() {
+  'use strict';
+
+  const db   = firebase.firestore();
+  const auth = firebase.auth();
+
+  // State
+  let selectedAmount = 250;
+  let selectedPM     = 'moncash';
+  const HTG_TO_USD   = 0.008; // approximate
+
+  /* ── Toast ─────────────────────────────────────────── */
+  function toast(msg, type = 'info') {
+    const el = document.getElementById('dToast');
+    el.textContent = type === 'success' ? '✅ ' + msg : type === 'error' ? '❌ ' + msg : 'ℹ️ ' + msg;
+    el.className = 'd-toast ' + type + ' show';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 3500);
+  }
+
+  /* ── Pre-fill email if logged in ──────────────────── */
+  auth.onAuthStateChanged(user => {
+    if (user && user.email) {
+      document.getElementById('donorEmail').value = user.email;
+    }
+  });
+
+  /* ── Amount selector ────────────────────────────────── */
+  window.selectAmount = function(el, amount) {
+    document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    selectedAmount = amount;
+    const customWrap = document.getElementById('customAmountWrap');
+    if (amount === 0) {
+      customWrap.style.display = 'block';
+      selectedAmount = parseInt(document.getElementById('customAmountInput').value) || 0;
+    } else {
+      customWrap.style.display = 'none';
+    }
+    updateSummary();
+  };
+
+  window.updateCustomAmount = function(val) {
+    selectedAmount = parseInt(val) || 0;
+    updateSummary();
+  };
+
+  function updateSummary() {
+    document.getElementById('summaryAmt').textContent = selectedAmount.toLocaleString('fr-FR');
+    document.getElementById('summaryUsd').textContent = '≈ $' + (selectedAmount * HTG_TO_USD).toFixed(2) + ' USD';
+  }
+
+  /* ── Payment method selector ────────────────────────── */
+  window.selectPM = function(pm, el) {
+    document.querySelectorAll('.pm-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.pm-panel').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('panel-' + pm).classList.add('active');
+    selectedPM = pm;
+    const pmLabels = { moncash: 'MonCash', natcash: 'NatCash', paypal: 'PayPal', crypto: 'Crypto' };
+    document.getElementById('summaryMethod').textContent = pmLabels[pm];
+  };
+
+  /* ── Copy helper ────────────────────────────────────── */
+  window.copyText = function(text, btn) {
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copié !';
+      btn.style.color = 'var(--green)';
+      setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 2000);
+    });
+  };
+
+  /* ── Load stats ─────────────────────────────────────── */
+  async function loadStats() {
+    try {
+      const snap = await db.collection('donations').where('status','==','confirmed').get();
+      document.getElementById('totalDonors').textContent = snap.size;
+      let total = 0;
+      snap.forEach(d => { total += (d.data().amount || 0); });
+      document.getElementById('totalRaised').textContent = total.toLocaleString('fr-FR') + ' HTG';
+    } catch(e) { /* ignore */ }
+  }
+
+  /* ── Load recent donors ──────────────────────────────── */
+  async function loadDonors() {
+    try {
+      const snap = await db.collection('donations')
+        .where('status','==','confirmed')
+        .orderBy('createdAt','desc')
+        .limit(8)
+        .get();
+
+      if (snap.empty) return;
+      const grid = document.getElementById('donorsGrid');
+      grid.innerHTML = '';
+      snap.forEach(d => {
+        const data = d.data();
+        const name = data.name || 'Anonyme';
+        const initial = name.charAt(0).toUpperCase();
+        const colors = ['var(--blue)','var(--red-dark)','#7c3aed','#0d9488','#c2410c'];
+        const color  = colors[name.charCodeAt(0) % colors.length];
+        grid.innerHTML += `
+          <div class="donor-card">
+            <div class="donor-avatar" style="background:${color}">${initial}</div>
+            <div>
+              <div class="donor-name">${name.length > 12 ? name.substring(0,12)+'…' : name}</div>
+              <div class="donor-amt">${(data.amount||0).toLocaleString('fr-FR')} HTG</div>
+            </div>
+          </div>
+        `;
+      });
+    } catch(e) { /* ignore */ }
+  }
+
+  /* ── Submit donation ────────────────────────────────── */
+  window.submitDonation = async function() {
+    const name  = document.getElementById('donorName').value.trim();
+    const email = document.getElementById('donorEmail').value.trim();
+    const ref   = document.getElementById('donorRef').value.trim();
+    const msg   = document.getElementById('donorMessage').value.trim();
+
+    if (!email) { toast('Veuillez entrer votre email', 'error'); return; }
+    if (!ref)   { toast('Veuillez entrer le numéro de transaction', 'error'); return; }
+    if (selectedAmount < 10) { toast('Montant minimum : 10 HTG', 'error'); return; }
+
+    const btn = document.getElementById('submitDonBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Envoi en cours…';
+
+    try {
+      const user = auth.currentUser;
+      const docRef = await db.collection('donations').add({
+        name:      name || 'Anonyme',
+        email,
+        amount:    selectedAmount,
+        method:    selectedPM,
+        reference: ref,
+        message:   msg,
+        status:    'pending',
+        uid:       user ? user.uid : null,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      // Show success
+      document.getElementById('successRef').textContent = 'Référence : ' + docRef.id.substring(0, 12).toUpperCase();
+      document.getElementById('successOverlay').classList.remove('hidden');
+
+    } catch(e) {
+      toast('Erreur : ' + e.message, 'error');
+      btn.disabled = false;
+      btn.textContent = '❤️ Confirmer le Don';
+    }
+  };
+
+  /* ── Init ───────────────────────────────────────────── */
+  loadStats();
+  loadDonors();
+  updateSummary();
+
+})();
+</script>
+</body>
+</html>

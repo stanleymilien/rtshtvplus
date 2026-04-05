@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VIP — RTSH TV PLUS</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<div id="toast-container"></div>
+<div id="announcement-bar" style="display:none">
+  <span class="ann-icon">📢</span>
+  <span id="announcement-text"></span>
+  <button class="ann-close" onclick="this.parentElement.style.display='none'">✕</button>
+</div>
+
+<!-- Header -->
+<header id="main-header">
+  <a href="../index.html" class="header-logo">RTSH <span>TV</span><sup>PLUS</sup></a>
+  <nav class="header-nav">
+    <a href="../index.html">🔴 Direct</a>
+    <a href="vip.html" class="active">👑 VIP</a>
+    <a href="donate.html">❤️ Soutenir</a>
+    <a href="admin.html" data-auth="admin">⚙️ Admin</a>
+  </nav>
+  <div class="header-actions">
+    <div data-auth="logged-in" style="display:none;align-items:center;gap:8px" class="flex">
+      <a href="profile.html" class="header-user">
+        <div class="avatar" id="header-avatar">U</div>
+        <span id="header-username">Utilisateur</span>
+      </a>
+      <button class="btn btn-secondary btn-sm" onclick="Auth.logout().then(()=>window.location.href='../index.html')">Déco.</button>
+    </div>
+    <div data-auth="logged-out" class="flex gap-2">
+      <a href="login.html" class="btn btn-outline btn-sm">Connexion</a>
+      <a href="register.html" class="btn btn-primary btn-sm">S'inscrire</a>
+    </div>
+  </div>
+</header>
+
+<div class="page-container">
+
+  <!-- Hero -->
+  <div class="vip-hero">
+    <div class="vip-crown">👑</div>
+    <h1 class="vip-title">RTSH <span>VIP</span></h1>
+    <p class="vip-subtitle">Accédez au contenu exclusif, chattez en privé, et soutenez RTSH TV PLUS</p>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--off-white)">
+        <span>✨</span> Contenu exclusif
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--off-white)">
+        <span>💬</span> Chat VIP privé
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--off-white)">
+        <span>🚫</span> Sans publicité
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--off-white)">
+        <span>🎖️</span> Badge VIP
+      </div>
+    </div>
+  </div>
+
+  <!-- VIP Status (for VIP users) -->
+  <div data-auth="vip" style="display:none;margin-top:24px">
+    <div style="background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.4);border-radius:var(--radius-lg);padding:20px;text-align:center">
+      <div style="font-size:36px;margin-bottom:8px">⭐</div>
+      <h2 style="font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--gold)">Vous êtes VIP!</h2>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:4px">Profitez de votre accès premium à tout le contenu exclusif.</p>
+    </div>
+  </div>
+
+  <!-- Plans -->
+  <div data-auth="logged-out">
+    <h2 style="font-family:var(--font-head);font-size:28px;font-weight:800;text-align:center;margin:32px 0 0;text-transform:uppercase">
+      Choisissez votre plan
+    </h2>
+    <p style="text-align:center;color:var(--text-muted);font-size:13px;margin:8px 0 0">
+      Accès instantané · Annulation à tout moment
+    </p>
+  </div>
+
+  <div class="plans-grid">
+    <!-- Basic -->
+    <div class="plan-card">
+      <div class="plan-name">Basique</div>
+      <div class="plan-price">
+        <div class="amount"><span class="currency">HTG</span>500</div>
+        <div class="period">/ mois</div>
+      </div>
+      <ul class="plan-features">
+        <li>Badge VIP dans le chat</li>
+        <li>Chat VIP privé</li>
+        <li>Accès aux replays</li>
+        <li>Support prioritaire</li>
+      </ul>
+      <button class="btn btn-outline btn-full" onclick="subscribe('basic', 500)">
+        Souscrire — 500 HTG
+      </button>
+    </div>
+
+    <!-- Premium (featured) -->
+    <div class="plan-card featured">
+      <div class="plan-name">Premium</div>
+      <div class="plan-price">
+        <div class="amount"><span class="currency">HTG</span>1200</div>
+        <div class="period">/ mois</div>
+      </div>
+      <ul class="plan-features">
+        <li>Tout du plan Basique</li>
+        <li>Contenu exclusif illimité</li>
+        <li>Vidéos sans publicité</li>
+        <li>Accès anticipé aux émissions</li>
+        <li>Téléchargements hors ligne</li>
+      </ul>
+      <button class="btn btn-gold btn-full" onclick="subscribe('premium', 1200)">
+        Souscrire — 1200 HTG
+      </button>
+    </div>
+
+    <!-- Annuel -->
+    <div class="plan-card">
+      <div class="plan-name">Annuel</div>
+      <div class="plan-price">
+        <div class="amount"><span class="currency">HTG</span>10000</div>
+        <div class="period">/ an</div>
+      </div>
+      <ul class="plan-features">
+        <li>Tout du plan Premium</li>
+        <li>2 mois offerts</li>
+        <li>Accès à vie prioritaire</li>
+        <li>Contenu téléchargeable</li>
+        <li>Invitation aux événements live</li>
+      </ul>
+      <button class="btn btn-blue btn-full" onclick="subscribe('annual', 10000)">
+        Souscrire — 10 000 HTG
+      </button>
+    </div>
+  </div>
+
+  <!-- Subscribe Modal -->
+  <div id="subscribe-modal" class="modal-overlay" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">👑 Abonnement VIP</h2>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:20px">
+        Choisissez votre méthode de paiement pour activer votre abonnement.
+      </p>
+      <div id="plan-summary" style="background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);padding:12px;margin-bottom:20px;font-size:13px"></div>
+      <div style="display:grid;gap:10px">
+        <button class="btn btn-full" style="background:linear-gradient(90deg,#E31837,#C41230);color:#fff"
+                onclick="processPayment('moncash')">
+          💳 MonCash — <span id="plan-price-mc"></span> HTG
+        </button>
+        <button class="btn btn-full" style="background:linear-gradient(90deg,#003087,#009cde);color:#fff"
+                onclick="processPayment('natcash')">
+          🏦 NatCash — <span id="plan-price-nc"></span> HTG
+        </button>
+        <button class="btn btn-full" style="background:#0070ba;color:#fff"
+                onclick="processPayment('paypal')">
+          🌐 PayPal
+        </button>
+      </div>
+      <p style="font-size:11px;color:var(--text-dim);text-align:center;margin-top:16px">
+        Après paiement, envoyez la confirmation à <strong>vip@rtshtv.com</strong><br>
+        Activation sous 24h.
+      </p>
+    </div>
+  </div>
+
+  <!-- Payment Confirmation -->
+  <div id="payment-modal" class="modal-overlay" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="payment-modal-title">Instructions de paiement</h2>
+        <button class="modal-close" onclick="closePaymentModal()">✕</button>
+      </div>
+      <div id="payment-instructions"></div>
+    </div>
+  </div>
+
+  <!-- VIP Content (locked for non-VIP) -->
+  <div style="margin-top:48px">
+    <div class="section-title">Contenu Exclusif VIP</div>
+    <div class="vip-content-grid">
+      <!-- Items rendered, locked if not VIP -->
+      <div class="vip-card" id="vip-content-1">
+        <div class="vip-card-thumb">🎬</div>
+        <div class="vip-card-body">
+          <div class="vip-card-title">Magazine Politique — Épisode 45</div>
+          <div class="vip-card-meta">45 min · Politique</div>
+        </div>
+      </div>
+      <div class="vip-card" id="vip-content-2">
+        <div class="vip-card-thumb">🎵</div>
+        <div class="vip-card-body">
+          <div class="vip-card-title">Concert Spécial Haïti 2025</div>
+          <div class="vip-card-meta">2h · Musique</div>
+        </div>
+      </div>
+      <div class="vip-card" id="vip-content-3">
+        <div class="vip-card-thumb">📊</div>
+        <div class="vip-card-body">
+          <div class="vip-card-title">Débat Présidentiel Intégral</div>
+          <div class="vip-card-meta">3h · Politique</div>
+        </div>
+      </div>
+      <div class="vip-card" id="vip-content-4">
+        <div class="vip-card-thumb">🏆</div>
+        <div class="vip-card-body">
+          <div class="vip-card-title">Match Qualif. Coupe du Monde</div>
+          <div class="vip-card-meta">2h · Sport</div>
+        </div>
+      </div>
+      <div class="vip-card" id="vip-content-5">
+        <div class="vip-card-thumb">🎭</div>
+        <div class="vip-card-body">
+          <div class="vip-card-title">Théâtre National — Pièce Créole</div>
+          <div class="vip-card-meta">1h30 · Culture</div>
+        </div>
+      </div>
+      <div class="vip-card" id="vip-content-6">
+        <div class="vip-card-thumb">📰</div>
+        <div class="vip-card-body">
+          <div class="vip-card-title">Archive: Les 50 ans de RTSH</div>
+          <div class="vip-card-meta">1h · Histoire</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer style="background:var(--bg2);border-top:1px solid var(--glass-border);padding:20px;text-align:center;margin-top:48px">
+  <p style="font-size:12px;color:var(--text-dim)">© 2025 RTSH TV PLUS · <a href="../index.html" style="color:var(--text-muted)">Retour à l'accueil</a></p>
+</footer>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="../firebase-config.js"></script>
+<script src="../js/auth.js"></script>
+
+<script>
+  let selectedPlan = null;
+  let selectedPrice = 0;
+
+  const PAYMENT_INFO = {
+    moncash: { name: 'MonCash', number: '509-XXXX-XXXX', instructions: 'Ouvrez MonCash → Payer → Entrez le numéro → Montant → Confirmer → Envoyez la capture à vip@rtshtv.com' },
+    natcash: { name: 'NatCash', number: '509-XXXX-XXXX', instructions: 'Ouvrez NatCash → Transfert → Entrez le numéro → Montant → Confirmer → Envoyez la capture à vip@rtshtv.com' },
+    paypal: { name: 'PayPal', number: 'vip@rtshtv.com', instructions: 'Allez sur PayPal.com → Envoyer → vip@rtshtv.com → Montant en USD → Envoyez la confirmation à vip@rtshtv.com' }
+  };
+
+  Auth.init();
+
+  document.addEventListener('userLoggedIn', ({ detail: { userData } }) => {
+    applyVIPLocks(userData?.isVIP || userData?.role === 'admin');
+  });
+
+  document.addEventListener('userLoggedOut', () => {
+    applyVIPLocks(false);
+  });
+
+  function applyVIPLocks(isVIP) {
+    const cards = document.querySelectorAll('.vip-card');
+    cards.forEach(card => {
+      let lockEl = card.querySelector('.vip-lock');
+      if (!isVIP) {
+        if (!lockEl) {
+          lockEl = document.createElement('div');
+          lockEl.className = 'vip-lock';
+          lockEl.innerHTML = '🔒';
+          card.appendChild(lockEl);
+        }
+      } else {
+        lockEl?.remove();
+      }
+    });
+  }
+
+  function subscribe(plan, price) {
+    const user = Auth.getUser();
+    if (!user) {
+      window.location.href = 'login.html';
+      return;
+    }
+    selectedPlan = plan;
+    selectedPrice = price;
+    const planNames = { basic: 'Basique', premium: 'Premium', annual: 'Annuel' };
+    document.getElementById('plan-summary').innerHTML = `
+      <strong>Plan sélectionné:</strong> ${planNames[plan]}<br>
+      <strong>Montant:</strong> ${price.toLocaleString()} HTG
+    `;
+    document.getElementById('plan-price-mc').textContent = price.toLocaleString();
+    document.getElementById('plan-price-nc').textContent = price.toLocaleString();
+    document.getElementById('subscribe-modal').style.display = 'flex';
+  }
+
+  function processPayment(method) {
+    const info = PAYMENT_INFO[method];
+    document.getElementById('payment-modal-title').textContent = `Payer via ${info.name}`;
+    document.getElementById('payment-instructions').innerHTML = `
+      <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);padding:16px;margin-bottom:16px">
+        <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Numéro / Compte</div>
+        <div style="font-size:20px;font-weight:700;font-family:var(--font-mono);letter-spacing:0.05em">${info.number}</div>
+      </div>
+      <div style="background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);padding:16px;margin-bottom:16px">
+        <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Montant</div>
+        <div style="font-size:24px;font-weight:700;color:var(--gold)">${selectedPrice.toLocaleString()} HTG</div>
+      </div>
+      <div style="background:rgba(45,126,247,0.1);border:1px solid rgba(45,126,247,0.3);border-radius:var(--radius);padding:16px;font-size:13px;line-height:1.7">
+        📋 <strong>Instructions:</strong><br>${info.instructions}
+      </div>
+      <button class="btn btn-green btn-full" onclick="confirmPaymentRequest('${method}')" 
+              style="margin-top:16px;background:var(--green);color:#fff">
+        ✅ J'ai effectué le paiement
+      </button>
+    `;
+    document.getElementById('subscribe-modal').style.display = 'none';
+    document.getElementById('payment-modal').style.display = 'flex';
+  }
+
+  async function confirmPaymentRequest(method) {
+    const user = Auth.getUser();
+    if (!user) return;
+    try {
+      await db.collection('donations').add({
+        uid: user.uid,
+        email: user.email,
+        plan: selectedPlan,
+        amount: selectedPrice,
+        method,
+        status: 'pending',
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      document.getElementById('payment-instructions').innerHTML = `
+        <div style="text-align:center;padding:24px">
+          <div style="font-size:48px;margin-bottom:16px">🎉</div>
+          <h3 style="font-family:var(--font-head);font-size:24px;font-weight:800;margin-bottom:8px">Demande enregistrée!</h3>
+          <p style="font-size:13px;color:var(--text-muted)">Votre abonnement sera activé après vérification du paiement (sous 24h).</p>
+          <button class="btn btn-primary" onclick="closePaymentModal()" style="margin-top:20px">Fermer</button>
+        </div>`;
+    } catch (e) {
+      alert('Erreur enregistrement. Contactez vip@rtshtv.com');
+    }
+  }
+
+  function closeModal() { document.getElementById('subscribe-modal').style.display = 'none'; }
+  function closePaymentModal() { document.getElementById('payment-modal').style.display = 'none'; }
+</script>
+</body>
+</html>
